@@ -22,6 +22,8 @@ WORKDIR /repo
 COPY pnpm-workspace.yaml package.json pnpm-lock.yaml tsconfig.base.json ./
 COPY packages ./packages
 COPY apps/api ./apps/api
+# Postgres runs in its own service. Skip the local dev server installer on Linux.
+RUN printf "\n  '@embedded-postgres/linux-x64': false\n  '@embedded-postgres/linux-arm64': false\n" >> pnpm-workspace.yaml
 RUN pnpm install --frozen-lockfile --filter @ddt/api...
 
 FROM deps AS typecheck
@@ -32,9 +34,9 @@ ENV NODE_ENV=production TZ=UTC
 WORKDIR /repo/apps/api
 RUN groupadd -r ddt && useradd -r -g ddt -d /repo ddt \
     && mkdir -p /repo/apps/api/.data/uploads \
-    && chown -R ddt:ddt /repo
+    && chown ddt:ddt /repo/apps/api/.data/uploads
 COPY --chmod=755 docker/entrypoint-api.sh /usr/local/bin/entrypoint-api.sh
 USER ddt
 EXPOSE 8080
 ENTRYPOINT ["/usr/local/bin/entrypoint-api.sh"]
-CMD ["pnpm", "start"]
+CMD ["./node_modules/.bin/tsx", "src/index.ts"]

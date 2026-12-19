@@ -418,7 +418,7 @@
   {
    "schema": "game",
    "table": "Mission_Info",
-   "rows": 171,
+   "rows": 177,
    "file": "game/Mission_Info.json.gz"
   },
   {

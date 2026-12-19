@@ -9,6 +9,9 @@
 > Spigot, com receita por tarefa e um tutorial guiado pra achar e corrigir um bug real.
 
 ## Trabalhar no repo
+
+Para instalar, siga [Docker e VPS com PixiJS](VPS-PIXI.md), [arquivos externos](ASSETS-PORTABLE.md), [PostgreSQL](VPS-DATABASE.md) e [plano de migração](VPS-MIGRATION.md).
+
 | Preciso… | Lê |
 |---|---|
 | **Achar no código uma tela/botão do jogo** (ex.: Forja › Forno › Dourar) | [MAPA-DO-JOGO.md](./MAPA-DO-JOGO.md) — tela → cliente → pacote → servidor → C# (`node tools/docs/game-map.mjs` regenera) |

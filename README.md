@@ -13,6 +13,8 @@ Servidor 100% TypeScript + cliente novo em PixiJS (sem Flash) + remaster HD em P
 
 </div>
 
+**Quer rodar em outra máquina?** Consulte [Docker Linux e VPS com PixiJS](./docs/VPS-PIXI.md) e [o que falta no clone](./docs/ASSETS-PORTABLE.md). O cliente gerado e os pacotes de arte são preparados separadamente. O servidor TypeScript usa PostgreSQL e dispensa o servidor C#.
+
 ## 🎬 Vídeo
 
 [![DDTank Reborn — apresentação no YouTube](https://img.youtube.com/vi/Jkr7ADRN_kw/maxresdefault.jpg)](https://youtu.be/Jkr7ADRN_kw)
