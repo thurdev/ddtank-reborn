@@ -19,6 +19,8 @@ WORKDIR /repo
 COPY pnpm-workspace.yaml package.json pnpm-lock.yaml tsconfig.base.json ./
 COPY packages ./packages
 COPY apps/game ./apps/game
+# Postgres runs in its own service. Skip the local dev server installer on Linux.
+RUN printf "\n  '@embedded-postgres/linux-x64': false\n  '@embedded-postgres/linux-arm64': false\n" >> pnpm-workspace.yaml
 RUN pnpm install --frozen-lockfile --filter @ddt/game...
 
 FROM deps AS typecheck
@@ -27,10 +29,10 @@ RUN pnpm --filter @ddt/game run typecheck
 FROM typecheck AS runtime
 ENV NODE_ENV=production TZ=UTC
 WORKDIR /repo/apps/game
-RUN groupadd -r ddt && useradd -r -g ddt -d /repo ddt && chown -R ddt:ddt /repo
+RUN groupadd -r ddt && useradd -r -g ddt -d /repo ddt
 COPY --chmod=755 docker/entrypoint-game.sh /usr/local/bin/entrypoint-game.sh
 USER ddt
 # 9200 game TCP, 9300 WebSocket (proxied by Caddy, not published directly), 843 Flash policy, 9400 internal admin API
 EXPOSE 9200 9300 843 9400
 ENTRYPOINT ["/usr/local/bin/entrypoint-game.sh"]
-CMD ["pnpm", "start"]
+CMD ["./node_modules/.bin/tsx", "src/index.ts"]

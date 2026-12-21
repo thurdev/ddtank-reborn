@@ -1,4 +1,6 @@
-# Deploy em produção (PT-BR)
+# Deploy com CDN e suporte legado
+
+> Para instalar o cliente 4.1 atual, use [Docker e VPS com PixiJS](../VPS-PIXI.md). O roteiro abaixo documenta a topologia alternativa com CDN e Flash. Evite misturar os arquivos de ambiente dos dois modos.
 
 Guia passo a passo para colocar o DDTank Reborn no ar numa VM gratuita (Oracle Cloud Always Free, arm64),
 do zero até o jogo acessível por um domínio (ou só pelo IP). Veja também:
@@ -28,8 +30,7 @@ Todos os arquivos já existem no repo: `docker-compose.yml`, `apps/api/Dockerfil
 VM, apontar DNS, subir os arquivos e rodar os comandos abaixo.
 
 **Checklist de go-live** (cada item é uma seção abaixo): VM criada (§1) → VM preparada (§2) → assets do
-servidor (vendor/, §3) → **cliente PixiJS congelado + arte no CDN (§4, bloqueante — pule só se for testar
-sem o cliente novo)** → segredos + domínio/IP (§5) → DNS (§6) → banco (§7) → `docker compose up` (§8) →
+servidor (vendor/, §3) → cliente PixiJS e arte no CDN (§4) → segredos + domínio/IP (§5) → DNS (§6) → banco (§7) → `docker compose up` (§8) →
 backups (§9) → monitoramento (§10). CI do repo (branch protection, review IA): §14.
 
 ## 1. Criar a conta e a VM na Oracle Cloud (Always Free)
@@ -80,42 +81,15 @@ Isso instala Docker + compose, abre o `ufw` nas portas da tabela acima, e regist
 (`ddtank.service`) para subir a stack automaticamente no boot. Saia e entre de novo no SSH (ou
 `newgrp docker`) depois, para o seu usuário poder rodar `docker` sem `sudo`.
 
-## 3. Subir os assets (vendor/)
+## 3. Baixar os recursos do jogo
 
-`vendor/` tem ~3 GB e é gitignored — nunca vai para a imagem Docker nem para o git. Do seu PC:
+Em clone novo, rode `git lfs pull` e `node scripts/fetch-pixi.mjs` antes de `node scripts/pack-pixi.mjs --check`. Veja o [guia de recursos](../ASSETS-PORTABLE.md). Os arquivos da release atendem ao PixiJS. O modo Flash legado requer separadamente os binários originais.
 
-```bash
-rsync -avz --progress vendor/_assets/merged/ ubuntu@<ip-da-vm>:~/ddtank/vendor/_assets/merged/
-rsync -avz --progress "vendor/DDTank41/Source Flash/FlashSV1/" ubuntu@<ip-da-vm>:~/ddtank/vendor/DDTank41/"Source Flash"/FlashSV1/
-```
+## 4. Cliente PixiJS e arte no CDN
 
-(detalhes e a alternativa via R2/rclone estão no cabeçalho de `scripts/deploy/assets.sh`). Depois, na VM:
+### 4.1 Código versionado
 
-```bash
-bash scripts/deploy/assets.sh     # roda fix-maps.ts + gen-craters.ts dentro de um container descartável
-```
-
-## 4. Cliente PixiJS: congelar o código + publicar a arte no CDN
-
-Duas coisas bloqueiam um build de produção do `apps/client` (o jogo em TypeScript/PixiJS, sem Flash) que
-hoje NÃO existem no repo (gitignored, gerados por ferramenta a partir de `vendor/`): o código do jogo
-(`apps/client/src/game`, ~2600 arquivos) e a arte exportada (`apps/client/public/assets`, vários GB).
-Faça isso **antes** do primeiro `docker compose build` (ou rode um build sem o cliente antes — ver §8).
-
-### 4.1 Congelar o transpilador (uma vez, no seu PC — não na VM)
-
-```bash
-node tools/as3-to-ts/freeze.mjs
-git add apps/client/.gitignore apps/client/src/game
-git commit -m "feat(client): congela o código gerado do cliente (apps/client/src/game)"
-git push
-```
-
-Isso roda o transpilador AS3→TS uma última vez e versiona o resultado — depois disso
-`apps/client/src/game` é código-fonte normal (edita direto, não é mais gerado) e os Dockerfiles passam a
-conseguir buildar `apps/client` de verdade. Detalhes: `docs/client-pixi/TRANSPILADOR.md#congelamento`.
-**Faça isso só quando o jogo estiver estável** — depois do freeze, editar o AS3 em `vendor/` não tem mais
-efeito nenhum.
+O código em `apps/client/src/game` acompanha o Git. O deploy dispensa o transpilador. O modo com CDN precisa publicar a arte exportada separadamente.
 
 ### 4.2 Publicar a arte exportada num CDN (Cloudflare R2)
 
@@ -228,12 +202,7 @@ docker compose ps
 docker compose logs -f api game caddy
 ```
 
-`docker compose build` builda `apps/client` (via `docker/caddy/Dockerfile`) com o `VITE_ASSETS_BASE_URL`
-do `.env` da raiz (§4.2) — se você ainda não congelou o cliente (§4.1), esse build **falha** (não existe
-`apps/client/src/game` pra buildar). Pra subir só api+game+web+admin+postgres sem o cliente novo por
-enquanto: `docker compose build api game caddy` falha igual (caddy builda os três juntos) — nesse caso
-comente o stage/COPY do cliente em `docker/caddy/Dockerfile` até congelar, ou deixe `PIXI_CLIENT_URL`
-vazio (§5) e não rode `docker compose build caddy` até lá (o site cai pro Ruffle automaticamente).
+No modo CDN, o build usa `VITE_ASSETS_BASE_URL` do arquivo local da raiz (§4.2). Para usar o PixiJS com chave própria e arte no servidor, siga [o guia do Compose PixiJS](../VPS-PIXI.md).
 
 Teste: `curl -I http://<ip-ou-domínio>/api/public/launcher` deve responder 200. O site abre em
 `https://example.com/` (ou `http://<ip>/`), o admin em `https://admin.example.com/` (ou
@@ -309,7 +278,7 @@ Capacidade indisponível na sua região, ou a instância foi reclamada por ocios
 ## 14. CI (GitHub) — passos manuais que o agente não pode fazer
 
 `.github/workflows/pr-check.yml` já roda `pnpm typecheck` + `pnpm test` em todo PR pra `develop`/`main`
-(exclui o typecheck de `apps/client` até o congelamento do transpilador — §4.1). Estes passos só o
+e verifica o cliente separadamente. Estes passos só o
 **dono do repositório** consegue fazer (settings do GitHub, fora do alcance de um agente):
 
 1. **Branch protection** (`docs/BRANCH-FLOW.md`): Settings > Branches > Add rule, para `main` e

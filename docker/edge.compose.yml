@@ -1,0 +1,17 @@
+# Use only with compose.pixi.yml and a TLS reverse proxy on the same Docker network.
+services:
+  caddy:
+    ports: !reset []
+    environment:
+      SITE_ADDRESS: ":80"
+      CLIENT_ADDRESS: ":8082"
+      ADMIN_ADDRESS: ":8081"
+    networks:
+      default: {}
+      edge:
+        aliases: [ddtank-pixi-edge]
+
+networks:
+  edge:
+    external: true
+    name: ${EDGE_NETWORK:?Set EDGE_NETWORK to the existing proxy network}

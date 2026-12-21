@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { inflateSync } from "node:zlib";
+import { deflateSync, inflateSync } from "node:zlib";
 import { validateGameLogin } from "@ddt/auth";
 import { sql } from "drizzle-orm";
 import { app as appSchema, createDb, createDevAccounts, migrateDb, seedDatabase, type DbHandle } from "@ddt/db";
@@ -27,6 +27,13 @@ const resDir = join(tmp, "resource");
 beforeAll(async () => {
   mkdirSync(join(flashDir, "ui"), { recursive: true });
   mkdirSync(join(resDir, "image", "Arm"), { recursive: true });
+  // Exercise the real file handlers without relying on an untracked developer workspace.
+  const quest = join(tmp, "art/flash/ui/vietnam/swf/quest");
+  mkdirSync(quest, { recursive: true });
+  writeFileSync(join(quest, "library.json"), JSON.stringify({ chars: { "1": { k: "sprite" } } }));
+  mkdirSync(join(tmp, "snapshot"));
+  writeFileSync(join(tmp, "snapshot/DailyLeagueAward.xml"),
+    deflateSync('<Result value="true"><item Level="7" Class="2"/></Result>'));
   writeFileSync(join(flashDir, "Config.xml"), `<root><config><FLASHSITE value="http://old/flash/"/><REQUEST_PATH value="http://old/Request/"/><SITE value="http://old/"/><POLICY_FILES><file value="x"/></POLICY_FILES></config></root>`);
   writeFileSync(join(flashDir, "Loading.swf"), "FWS");
   writeFileSync(join(resDir, "image", "Arm", "Show.PNG"), "png");
@@ -44,6 +51,8 @@ beforeAll(async () => {
       RSA_PRIVATE_KEY: toDotNetRsaXml(key),
       FLASH_DIR: flashDir,
       RESOURCE_DIR: resDir,
+      CLIENT_ASSETS_DIR: join(tmp, "art"),
+      REQUEST6600_SNAPSHOT_DIR: join(tmp, "snapshot"),
       UPLOAD_DIR: join(tmp, "uploads"),
       GAME_HOST: "127.0.0.1",
       GAME_PORT: 9200,
@@ -856,7 +865,7 @@ describe("static + public", () => {
     expect(lib.statusCode).toBe(200);
     expect(lib.headers["content-type"]).toContain("json");
     const parsed = JSON.parse(lib.body);
-    expect(parsed.chars).toBeTruthy();
+    expect(parsed.chars["1"].k).toBe("sprite");
     expect((await app.inject({ url: "/client-assets/../../../package.json" })).statusCode).toBe(404);
     expect((await app.inject({ url: "/client-assets/flash/ui/vietnam/swf/quest/does-not-exist.png" })).statusCode).toBe(404);
   });

@@ -1,5 +1,7 @@
 # Site + admin redesign — plano e checklist (site-admin-redesign)
 
+> O relato sobre a ausência dos módulos do jogo descreve a árvore de trabalho usada no planejamento. O TypeScript de `apps/client/src/game` já integra o clone atual.
+
 Status: em andamento (2026-10-27). Worktree `site-admin-redesign` (branch `feature/site-admin-redesign`).
 Dono: "bem feito, com animação, design, motion, boas fotos do jogo" no site; no admin, "editar exatamente
 o que eu vejo no jogo" — missões, eventos, instâncias, tudo, com ícones/imagens, "uma espécie de réplica

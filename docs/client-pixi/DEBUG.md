@@ -38,8 +38,7 @@ ddtDebug.stage             // o palco (navegue com getChildAt / numChildren)
 3. Erro no console: a pilha aponta `src/game/...ts:linha` (source maps ligados).
 4. Pacote não tratado / dado errado: grupo `↓ recebido` mostra o pacote;
    `ddt/manager/SocketManager.ts` distribui por código.
-5. Corrigiu no TS gerado? Enquanto não congelar, salve como patch
-   ([TRANSPILADOR.md](TRANSPILADOR.md#patches)).
+5. Corrija o módulo em `apps/client/src/game` e teste novamente. O TypeScript está no Git e recebe as alterações diretamente.
 
 ## Teste automático
 

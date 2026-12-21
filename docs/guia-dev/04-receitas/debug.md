@@ -76,8 +76,4 @@ um PGlite isolado, login funciona mas o socket nunca bate a chave. Ver
 
 ## Erro só aparece depois de editar o código do jogo (`src/game`)
 
-Se `src/game` ainda é gerado (antes do congelamento — confira se `src/game/.frozen`
-existe), rodar o transpilador de novo PERDE sua edição manual. Salve como patch
-(`tools/as3-to-ts/patches/`, ver
-[`docs/client-pixi/TRANSPILADOR.md`](../../client-pixi/TRANSPILADOR.md)) ou confirme que
-o congelamento já aconteceu antes de editar direto.
+Confira as alterações em `git diff -- apps/client/src/game` e a pilha no console. Corrija diretamente o TypeScript versionado e repita o teste. Preserve o marcador `.frozen`.

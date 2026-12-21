@@ -30,9 +30,9 @@ merge → `develop` roda no servidor de teste → PR `develop` → `main` →
 
 ## 5. Licença e transparência
 Projeto sem fins lucrativos, mantido só por doação voluntária (nunca pay-to-win).
-A licença definitiva ainda vai ser escolhida pelo mantenedor (@thurdev); até lá vale
-o arquivo `LICENSE`. Ao contribuir você concorda que sua contribuição entra sob a
-licença do projeto. Tudo que vem de terceiros fica creditado em `THIRD_PARTY_NOTICES.md`.
+Ao contribuir, você concorda que sua contribuição entra sob a [licença MIT](LICENSE).
+Confira as [permissões de uso dos recursos](ASSETS-LICENSE.md) e registre os créditos
+e as licenças de componentes externos em [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## 6. Comunidade
 `CODE_OF_CONDUCT.md` + `SECURITY.md` valem pra todo mundo. Issues `good-first-issue`

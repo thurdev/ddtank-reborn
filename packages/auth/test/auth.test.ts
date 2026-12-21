@@ -22,8 +22,10 @@ describe("CreateLogin md5 content (BaseInterface.UnEncryptLogin)", () => {
 // consumeWebKey with `client` ("41"/"6600" from ReqCtx.client); apps/game reads it back via validateGameLogin
 // to pick the packet layout. Default "41" when the caller never passes one (old behaviour, zero regression).
 describe("consumeWebKey client tagging (app.LoginSessions.Client)", () => {
-  it("records the client the web key was issued/consumed for, default 41", async () => {
+  // A cold PGlite startup plus all migrations can exceed 5s in parallel CI.
+  it("records the client the web key was issued/consumed for, default 41", { timeout: 30_000 }, async ({ onTestFinished }) => {
     const h = await createDb("pglite:memory");
+    onTestFinished(() => h.close());
     await migrateDb(h);
     const { key } = await issueWebKey(h, "Alice6600");
     const session = await consumeWebKey(h, "Alice6600", key, "tempPwd1", { client: "6600" });

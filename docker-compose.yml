@@ -1,10 +1,5 @@
 name: ddtank
 
-x-vendor-mounts: &vendor-mounts
-  - ./vendor/_assets/merged:/repo/vendor/_assets/merged:ro
-  - ./vendor/DDTank41/Source Flash/FlashSV1:/repo/vendor/DDTank41/Source Flash/FlashSV1:ro
-  - ./apps/client-harness/public/ruffle:/repo/apps/client-harness/public/ruffle:ro
-
 services:
   postgres:
     image: postgres:17
@@ -36,7 +31,9 @@ services:
       postgres:
         condition: service_healthy
     volumes:
-      - *vendor-mounts
+      - ./vendor/_assets/merged:/repo/vendor/_assets/merged:ro
+      - ./vendor/DDTank41/Source Flash/FlashSV1:/repo/vendor/DDTank41/Source Flash/FlashSV1:ro
+      - ./apps/client-harness/public/ruffle:/repo/apps/client-harness/public/ruffle:ro
       - uploads_data:/repo/apps/api/.data/uploads
     expose: ["8080"]
 
@@ -92,7 +89,7 @@ services:
   # run explicitly after populating ./vendor (see docs/deploy/README.md):
   #   docker compose --profile assets run --rm assets
   assets:
-    profile: ["assets"]
+    profiles: ["assets"]
     build:
       context: .
       dockerfile: docker/assets/Dockerfile

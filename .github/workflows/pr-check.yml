@@ -11,22 +11,18 @@ jobs:
       - uses: actions/checkout@v4
         with:
           lfs: true
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 11
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      # apps/client is EXCLUDED here (root "typecheck" script, package.json): its typecheck needs
-      # apps/client/src/game, generated from vendor/ (not in CI, gitignored) by tools/as3-to-ts — until
-      # the transpiler freeze lands (tools/as3-to-ts/freeze.mjs, docs/client-pixi/TRANSPILADOR.md
-      # #congelamento), there is nothing there for tsc to check. Once frozen, drop the exclusion (make
-      # "typecheck" plain "pnpm -r typecheck" again) and this job covers it like any other package.
+      - run: corepack enable
+      # CI uses PGlite. The optional local Postgres installer is unnecessary on Linux.
+      - run: |
+          printf "\n  '@embedded-postgres/linux-x64': false\n" >> pnpm-workspace.yaml
+          pnpm install --frozen-lockfile
+      - run: node --test scripts/pixi.test.mjs
       - run: pnpm typecheck
-      # "pnpm -r test" already runs per package (root package.json) — apps/client has no "test" script
-      # yet, so it's silently skipped here the same way it is locally; nothing client-specific to add.
+      - run: pnpm --filter @ddt/client typecheck
+      - run: pnpm --filter @ddt/client build
       - run: pnpm test
 
   # Roadmap item from docs/BRANCH-FLOW.md "Review IA do PR": manda o diff pra um modelo com o prompt

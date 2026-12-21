@@ -1,0 +1,53 @@
+{
+  "tag": "pixi-assets-v1",
+  "parts": [
+    {
+      "name": "pixi-01.tar.gz",
+      "bytes": 448823627,
+      "sha256": "e0f0e7ad7428a07382c54d125034937adf477f803ea9425cce47449b0366b4a2",
+      "files": 47925
+    },
+    {
+      "name": "pixi-02.tar.gz",
+      "bytes": 460390328,
+      "sha256": "1dd5279cd41417c5e189046cf3e0ba62013754a07dcba02772bf237acfc475c8",
+      "files": 37737
+    },
+    {
+      "name": "pixi-03.tar.gz",
+      "bytes": 430615582,
+      "sha256": "8f7a0c061a2897dbe276a46d26a6329446a124c331216b889c4cb1996fd2d1b9",
+      "files": 15220
+    },
+    {
+      "name": "pixi-04.tar.gz",
+      "bytes": 458311874,
+      "sha256": "dc0d7f1f5d73abced3fcccb39b4f98cd3ac9d198f918dd32de3a7f85f4eb0145",
+      "files": 14343
+    },
+    {
+      "name": "pixi-05.tar.gz",
+      "bytes": 441106271,
+      "sha256": "6da6fafd34032d4fd3236f020eb304ca26e9ac06c2b5f3c9a760f302c5d143db",
+      "files": 18307
+    },
+    {
+      "name": "pixi-06.tar.gz",
+      "bytes": 434439068,
+      "sha256": "d5c33e201abae475b4ef195a9d37d5fc6723f9629416da20bc7c4fb552484ee1",
+      "files": 16242
+    },
+    {
+      "name": "pixi-07.tar.gz",
+      "bytes": 432270691,
+      "sha256": "c7f82822223b0bbbcaa0221063154cdac08753908b3d03fe446bf55571138ce6",
+      "files": 18195
+    },
+    {
+      "name": "pixi-08.tar.gz",
+      "bytes": 299889875,
+      "sha256": "88a4112062073c2c505c7dd2da900acfa6ca7d2544620db4a3d74f41567b2588",
+      "files": 19621
+    }
+  ]
+}

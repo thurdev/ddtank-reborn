@@ -46,3 +46,7 @@ docs/plan/redesign-shots/
 # lancamento: manifesto local do scripts/assets-r2-sync.mjs (hash por arquivo da árvore de assets, só
 # pra sync incremental nesta máquina — não é segredo, mas não tem por que versionar)
 scripts/.assets-manifest.json
+
+/nul
+/.vps-private/
+/pixi-private.sha256

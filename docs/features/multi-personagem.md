@@ -80,9 +80,7 @@ transparente (`AvatarFrame.tsx`) pro card focado; os cards ao lado usam
 configurado, cai pro fallback `CharacterStage` (pilha de ícones em PixiJS, sem o corpo
 real).
 
-`apps/client/src/game` é saída GERADA do transpilador AS3→TS, gitignored em todo
-checkout (não numa branch específica) — `npx tsx tools/as3-to-ts/src/main.ts`
-regenera em segundos.
+O código em `apps/client/src/game` está versionado. A prévia usa os mesmos módulos do cliente, sem regenerar o TypeScript.
 
 Gap residual pequeno: `avatar.ts` só carrega os loaders de item/categoria, não os de
 conjunto/traje — o bônus visual de "conjunto completo" pode não aparecer na prévia (o

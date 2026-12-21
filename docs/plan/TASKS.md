@@ -1108,8 +1108,7 @@ Como rodar um 2º canal hoje (sem `ch-processo`/`ch-bus`): [GAME-SERVER.md §Can
   Web: carrossel old-school antes do seletor de canal (`CharacterCarousel`); card focado mostra o
   `ShowCharacter` REAL via `AvatarFrame` (iframe de `apps/client`'s nova entrada leve `avatar.html`/
   `src/avatar.ts` — sobe só `@ddt/flash`+`ConfigParaser`+2 loaders de item, sem socket/login/hall;
-  `apps/client/src/game` é saída GERADA presente em todo checkout, `npx tsx tools/as3-to-ts/src/main.ts`
-  regenera — correção de uma suposição errada minha de que só existia numa branch não mesclada), com
+  na época o código em `apps/client/src/game` era gerado localmente, hoje está no Git), com
   fallback `CharacterStage` (ícones em PixiJS) quando `PIXI_CLIENT_URL` não está configurado; conta nova
   (1 slot, nunca criado) pula o carrossel direto pro seletor de canal. Admin: campo "Máx. de personagens
   por conta". 2 bugs reais achados/corrigidos verificando ao vivo (Playwright headless, conta de teste
