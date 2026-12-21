@@ -72,4 +72,4 @@ SELECT count(*) FROM game."Shop_Goods";
 SQL
 ```
 
-Compare os totais com a origem e teste uma instalação isolada antes da troca. Guarde uma cópia criptografada fora da VPS. Preserve também uploads, assets privados e configuração de produção em backups separados. O dump não contém esses arquivos. Nunca publique dumps, logs ou arquivos de ambiente no Git.
+Compare os totais com a origem e teste uma instalação isolada antes da troca. Guarde uma cópia criptografada fora da VPS. Preserve também uploads, recursos personalizados e configuração de produção em backups separados. O dump não contém esses arquivos. Nunca publique dumps, logs ou arquivos de ambiente no Git.

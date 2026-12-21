@@ -5,6 +5,7 @@ import { join, dirname } from "node:path";
 import { tmpdir } from "node:os";
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { parseEnv } from "node:util";
+import { createHash } from "node:crypto";
 
 function fixture(t) {
   const dir = mkdtempSync(join(tmpdir(), "ddt-pixi-"));
@@ -12,6 +13,30 @@ function fixture(t) {
   return dir;
 }
 const run = (cwd, ...args) => execFileSync(process.execPath, args, { cwd, stdio: "pipe" });
+
+test("offline installer verifies hashes before extraction and preserves existing assets", t => {
+  const cwd = fixture(t);
+  const paths = ["apps/client/public/assets", "vendor/_assets/merged", "vendor/DDTank41/Source Flash/FlashSV1"];
+  const files = join(cwd, "input");
+  for (const dir of paths) {
+    mkdirSync(join(files, dir), { recursive: true });
+    writeFileSync(join(files, dir, "check.txt"), "ok");
+  }
+  const name = "pixi-01.tar.gz";
+  execFileSync("tar", ["-czf", join(cwd, name), "-C", files, "apps", "vendor"]);
+  const archive = readFileSync(join(cwd, name));
+  const part = { name, bytes: archive.length, sha256: createHash("sha256").update(archive).digest("hex") };
+  mkdirSync(join(cwd, "scripts"));
+  copyFileSync(new URL("./fetch-pixi.mjs", import.meta.url), join(cwd, "scripts/fetch-pixi.mjs"));
+  writeFileSync(join(cwd, "scripts/pixi-assets.json"), JSON.stringify({ tag: "test", parts: [part] }));
+  const install = () => run(cwd, "scripts/fetch-pixi.mjs", "--from", cwd);
+  writeFileSync(join(cwd, name), Buffer.alloc(archive.length));
+  assert.throws(install, /SHA-256 incorreto/);
+  writeFileSync(join(cwd, name), archive);
+  install();
+  assert.throws(install, /Destino ocupado/);
+  for (const dir of paths) assert.equal(readFileSync(join(cwd, dir, "check.txt"), "utf8"), "ok");
+});
 
 test("init generates isolated configuration once and embeds only the public value", t => {
   const cwd = fixture(t);

@@ -11,7 +11,7 @@ identidades, experiências e opiniões diferentes. Contribuir = concordar.
 
 ## Inaceitável
 - Assédio, insulto, discriminação ou conteúdo sexualizado
-- **Vender, revender ou cobrar por acesso a este código/servidor** (viola a LICENSE)
+- Apresentar um servidor independente como oficial ou omitir os créditos exigidos pelas licenças
 - Cheat/exploit no servidor live, vazamento de dados de jogadores
 - Spam de PR sem teste
 

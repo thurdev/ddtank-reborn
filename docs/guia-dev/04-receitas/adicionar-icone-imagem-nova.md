@@ -46,8 +46,7 @@ está descrito no `library.json` daquele SWF exportado (`chars[id]`, `classes`).
   `packages/flash/src/display/Loader.ts`; é exatamente assim que o jogo já carrega SWFs e
   imagens soltas, então funciona sem precisar de nada novo no runtime).
 
-- Pra editar DEPOIS do congelamento do transpilador (quando `src/game` for código-fonte
-  normal), você também pode registrar o novo caractere direto no `library.json` do SWF de
+- Você também pode registrar o novo caractere direto no `library.json` do SWF de
   destino (`chars[novoId] = {type:"bitmap", r:[x,y,w,h], ...}` + referência em `classes`) e
   usar `ComponentFactory` normalmente — mais trabalho, mas fica igual a um asset "nativo".
 

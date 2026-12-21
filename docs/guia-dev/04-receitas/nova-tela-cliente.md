@@ -76,22 +76,9 @@ Depois adicione `this._meuIcone = new MeuIcone(); this.addChild(this._meuIcone);
 do hall que já lista os outros ícones (posição/arte é problema separado — veja
 [adicionar-icone-imagem-nova.md](./adicionar-icone-imagem-nova.md) pro ícone em si).
 
-## Enquanto o transpilador ainda roda (antes do congelamento)
+## Registrar a alteração
 
-`apps/client/src/game` é **regenerado** a partir do AS3 original
-(`npx tsx tools/as3-to-ts/src/main.ts`) — editar um arquivo gerado se perde na próxima
-rodada. Se a tela nova é um arquivo **novo** (`MeuModal.ts`, sem `.as` correspondente), não
-tem problema: o transpilador nunca toca em arquivos que não gerou. Editando um arquivo
-EXISTENTE (ex. adicionando a chamada em `TotemRightView.ts`), salve a mudança como patch:
-
-```
-tools/as3-to-ts/patches/totem/view/TotemRightView.ts.json
-[{ "why": "adiciona MeuIcone ao hall", "find": "trecho exato existente", "replace": "trecho novo" }]
-```
-
-Depois do congelamento (`node tools/as3-to-ts/freeze.mjs`, ver
-[`docs/client-pixi/TRANSPILADOR.md`](../../client-pixi/TRANSPILADOR.md)), `src/game` vira
-código-fonte normal — edite direto, sem patch.
+Edite o TypeScript em `apps/client/src/game` diretamente. Inclua a nova classe nos imports do jogo em `all.ts` e confira o carregamento com `node scripts/pack-pixi.mjs --check` antes de testar a tela.
 
 ## Como testar
 

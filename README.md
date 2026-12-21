@@ -13,7 +13,7 @@ Servidor 100% TypeScript + cliente novo em PixiJS (sem Flash) + remaster HD em P
 
 </div>
 
-**Quer rodar em outra máquina?** Consulte [Docker Linux e VPS com PixiJS](./docs/VPS-PIXI.md) e [o que falta no clone](./docs/ASSETS-PORTABLE.md). O cliente gerado e os pacotes de arte são preparados separadamente. O servidor TypeScript usa PostgreSQL e dispensa o servidor C#.
+**Quer rodar o jogo?** O cliente PixiJS já está no Git. Para baixar a arte e os arquivos de configuração do jogo, use `node scripts/fetch-pixi.mjs` em um clone novo. Siga o [guia de Docker local e VPS](./docs/VPS-PIXI.md). O servidor TypeScript usa PostgreSQL e dispensa o servidor C#.
 
 ## 🎬 Vídeo
 
@@ -83,18 +83,28 @@ Issues `good-first-issue` são o melhor ponto de entrada.
 
 ## 🚀 Começar
 
+Instale Git LFS, Node 24, `tar` e Docker com Compose v2 ou superior em modo Linux. Em um clone novo, abra o terminal na raiz do projeto.
+
 ```bash
-# requisitos: Node 24 + pnpm 11 + Java (só pro build de arte do cliente)
-pnpm install
-cp .env.example .env        # ou por app: apps/game/.env.example etc.
-pnpm dev:all                # banco + api + game + web + admin
-pnpm --filter @ddt/client dev   # cliente PixiJS em http://localhost:5180
+git lfs pull
+git lfs fsck
+node scripts/fetch-pixi.mjs
+node scripts/pack-pixi.mjs --check
 ```
 
-Site em `http://localhost:5173`, admin em `http://localhost:5174`. O código do jogo
-(`apps/client/src/game`) e a arte (`apps/client/public/assets`) são gerados localmente pelos
-conversores e não vão pro git — passo a passo em [`docs/client-pixi/COMO-RODAR.md`](./docs/client-pixi/COMO-RODAR.md). Detalhes por app em
-`apps/*/README.md` e índice geral em [`docs/README.md`](./docs/README.md).
+O download usa a [release pixi-assets-v1](https://github.com/thurdev/ddtank-reborn/releases/tag/pixi-assets-v1) e verifica o SHA-256. **Já tem os recursos?** Pule o download e use apenas `node scripts/pack-pixi.mjs --check` para conferi-los. Veja [as três pastas necessárias](./docs/ASSETS-PORTABLE.md). O código TypeScript em `apps/client/src/game` é versionado. Preserve essa pasta.
+
+Para testar localmente pela primeira vez, execute:
+
+```bash
+node scripts/init-pixi.mjs --local
+docker compose --env-file .env.pixi -f compose.pixi.yml up -d --build --wait
+node --env-file=.env.pixi scripts/check-pixi.mjs
+```
+
+Abra o [site local](http://localhost:18080) e escolha **Jogar**. Nas próximas inicializações reutilize o `.env.pixi` local. Mantenha esse arquivo fora do Git.
+
+Para instalar na VPS, siga [a configuração por domínio](./docs/VPS-PIXI.md) em vez de inicializar em modo local. Para desenvolvimento com pnpm 11 e Vite, veja [como rodar o cliente](./docs/client-pixi/COMO-RODAR.md). Consulte também o [índice de documentação](./docs/README.md).
 
 **Quer mexer no jogo? → [Guia do Desenvolvedor](./docs/guia-dev/README.md)** — guia prático
 (trocar ícone, criar item, instância PvE, pacote, evento, debug...) com um tutorial guiado
@@ -160,9 +170,6 @@ Este projeto só existe por causa do trabalho da comunidade DDTank:
 Arte do projeto: o remaster HD, as imagens traduzidas, o logo e os fundos do site foram feitos pelo
 mantenedor com IA (**Higgsfield** e **Recraft**) a partir da arte original.
 
-100% open source ([LICENSE](./LICENSE)): use, modifique e suba seu próprio servidor. Se usar a arte ou
-as traduções do projeto, um crédito ao DDTank Reborn é bem-vindo.
+## Licença e uso dos recursos
 
-Licenças e avisos de terceiros: [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).
-DDTank, seu nome, cliente e arte originais pertencem aos respectivos donos — este é um projeto
-de fã, sem afiliação e sem fins lucrativos.
+O DDTank Reborn é open source sob a [licença MIT](./LICENSE). Qualquer pessoa pode hospedar seu próprio servidor e reutilizar as imagens, músicas, efeitos e demais recursos do projeto conforme a [declaração do mantenedor](./ASSETS-LICENSE.md). Preserve os [créditos e avisos dos repositórios de origem](./THIRD_PARTY_NOTICES.md).

@@ -1,0 +1,17 @@
+// Gerado de `game/animations/IAnimate.as` (vendor/DDTank41/Source Flash/src) por tools/as3-to-ts.
+// Código-fonte do jogo em TS: pode editar à vontade depois do congelamento (ver docs/client-pixi/TRANSPILADOR.md).
+/* eslint-disable */
+import { $interface } from "@ddt/flash/as3";
+import type { AnimationSet } from "./AnimationSet";
+import type { MapView } from "../view/map/MapView";
+
+export interface IAnimate {
+  readonly level: number;
+  prepare(param1: AnimationSet): void;
+  canAct(): boolean;
+  update(param1: MapView): boolean;
+  canReplace(param1: IAnimate): boolean;
+  cancel(): void;
+  readonly finish: boolean;
+}
+export const IAnimate = $interface("game.animations.IAnimate");

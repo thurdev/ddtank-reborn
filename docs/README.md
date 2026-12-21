@@ -10,7 +10,7 @@
 
 ## Trabalhar no repo
 
-Para instalar, siga [Docker e VPS com PixiJS](VPS-PIXI.md), [arquivos externos](ASSETS-PORTABLE.md), [PostgreSQL](VPS-DATABASE.md) e [plano de migração](VPS-MIGRATION.md).
+Para instalar, siga [Docker e VPS com PixiJS](VPS-PIXI.md), [download dos recursos](ASSETS-PORTABLE.md), [PostgreSQL](VPS-DATABASE.md) e [plano de migração](VPS-MIGRATION.md). Consulte as [permissões de uso de imagens e áudio](../ASSETS-LICENSE.md).
 
 | Preciso… | Lê |
 |---|---|

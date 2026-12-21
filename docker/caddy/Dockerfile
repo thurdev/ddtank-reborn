@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.7
 # Static builds of apps/web + apps/admin + apps/client, served (and reverse-proxied to api/game) by
 # Caddy. Build context MUST be the repo root: docker build -f docker/caddy/Dockerfile -t ddtank-caddy .
-FROM node:24-slim AS build-base
+FROM --platform=$BUILDPLATFORM node:24-slim AS build-base
 ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH CI=1
 RUN corepack enable && corepack prepare pnpm@11.18.0 --activate
 WORKDIR /repo

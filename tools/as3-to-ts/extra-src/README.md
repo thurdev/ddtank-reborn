@@ -7,5 +7,4 @@ Descompilado (FFDec) dos SWFs de inicialização, só como entrada do transpilad
 - `register/**` — `1.png` (criação de personagem).
 - `road7th/**` etc. que não existem no núcleo — `3.png` (batalha tutorial do primeiro acesso).
 
-O transpilador junta isto com o fonte do núcleo e gera TS em `apps/client/src/game`.
-Depois do congelamento (ver docs/client-pixi/TRANSPILADOR.md) esta pasta pode ser apagada.
+Estes arquivos documentam a [conversão para TypeScript](../../../docs/client-pixi/TRANSPILADOR.md). O desenvolvimento atual usa diretamente o código congelado em `apps/client/src/game`.

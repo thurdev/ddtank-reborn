@@ -1,5 +1,7 @@
 # Cliente DDTank em TypeScript + PixiJS (sem Flash)
 
+> O cliente TypeScript está no Git em `apps/client/src/game`. Edite esse código diretamente. [Baixe os recursos públicos](../ASSETS-PORTABLE.md) e escolha entre [Docker](../VPS-PIXI.md) e [Vite](COMO-RODAR.md).
+
 O cliente Flash do DDTank 4.1 (442 mil linhas de ActionScript 3 + ~3.000 SWFs)
 convertido pra **TypeScript rodando em PixiJS (WebGL)**. Não sobra nenhum
 SWF nem Flash/Ruffle em tempo de execução: o código é TS, a arte é PNG/JPG +
@@ -10,7 +12,7 @@ JSON, a música é MP3.
 | `apps/client` | o jogo (Vite). `src/main.ts` = entrada; `src/game/**` = código do jogo |
 | `packages/flash` | a "API do Flash" reescrita sobre PixiJS (`Sprite`, `MovieClip`, `TextField`, `Socket`...) |
 | `apps/client/public/assets` | arte exportada dos SWFs (PNG + `library.json` por SWF) e músicas (MP3) |
-| `tools/as3-to-ts` | conversor AS3 → TS (usado até o congelamento) |
+| `tools/as3-to-ts` | conversor AS3 → TS (histórico da conversão) |
 | `tools/swf-export` | conversor SWF → PNG/JSON e FLV → MP3 (roda uma vez) |
 
 ## Leia nesta ordem
@@ -32,6 +34,3 @@ JSON, a música é MP3.
 - Toda a arte (UI + recursos: bombas, monstros, efeitos, asas) exportada pra PNG/JSON.
 - Página **Jogar** do site abre este cliente com `PIXI_CLIENT_URL` (ver COMO-RODAR).
 - Modo debug, log de pacotes com subtipo, teste automático (`apps/client/scripts/smoke.mjs`).
-- Ainda não congelado: `apps/client/src/game` é regenerado pelo transpilador
-  (edições manuais vão como patch — ver TRANSPILADOR.md). Depois do
-  congelamento o TS gerado vira o código-fonte normal e o AS3 sai de cena.

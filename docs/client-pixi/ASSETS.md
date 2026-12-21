@@ -1,5 +1,7 @@
 # Arte, sons e como editar
 
+> Para jogar, instale a [release de recursos](../ASSETS-PORTABLE.md). A reexportação abaixo é uma tarefa de manutenção. Consulte a [licença dos recursos](../../ASSETS-LICENSE.md) ao distribuir alterações.
+
 Nenhum SWF é usado em tempo de execução. Cada SWF original foi exportado UMA
 vez para uma pasta em `apps/client/public/assets/`:
 

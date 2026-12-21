@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { count, eq, sql } from "drizzle-orm";
+import { count, eq, inArray, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { checkLogin, createDb, createDevAccounts, game, migrateDb, player, readManifest, seedDatabase, type DbHandle } from "../src/index.js";
 import { rowCountsPath, rowCountsPath6600 } from "../src/paths.js";
@@ -26,7 +26,7 @@ describe("@ddt/db on PGlite", () => {
     expect(r!.n).toBe(7657);
   });
 
-  it("every seeded table matches the SQL Server row-counts.json", async () => {
+  it("every seeded table matches SQL Server counts plus curated additions", async () => {
     // m1-schema: 23 new DDT-6600 template/config tables are seeded too (game.ts/export-seed.ts), see
     // research/6600/db-diff.md. Their row-counts.json lives under research/6600/db, not research/db.
     // Only the NEW table names are merged in: Project_Game6600 also re-exports some tables that
@@ -48,7 +48,20 @@ describe("@ddt/db on PGlite", () => {
     // 6600 export (`vendor/_dbexport/Project_Game6600/data/Shop_Goods.json`) into
     // `packages/db/seed/game/Shop_Goods.json.gz` — static seed data, no schema/migration change.
     const sixShopGoodsExtra = 17;
-    const src: Record<string, Record<string, number>> = { game: { ...rowCounts("Project_Game34"), ...sixGameCounts, Shop_Goods: rowCounts("Project_Game34").Shop_Goods + sixShopGoodsExtra }, player: rowCounts("Project_Player34") };
+    // Gulu Kingdom missions restored by 0027 (Baron) and 0030 (king chamber).
+    const restored = [1073, 1176, 1276, 1277, 1376, 1377, 1378];
+    const missions = await h.db.select({ id: game.Mission_Info.Id }).from(game.Mission_Info)
+      .where(inArray(game.Mission_Info.Id, restored)).orderBy(game.Mission_Info.Id);
+    expect(missions.map(({ id }) => id)).toEqual(restored);
+    const original = rowCounts("Project_Game34");
+    const src: Record<string, Record<string, number>> = {
+      game: {
+        ...original, ...sixGameCounts,
+        Shop_Goods: original.Shop_Goods + sixShopGoodsExtra,
+        Mission_Info: original.Mission_Info + restored.length,
+      },
+      player: rowCounts("Project_Player34"),
+    };
     const m = readManifest();
     expect(m.tables.length).toBe(130);
     for (const t of m.tables) {

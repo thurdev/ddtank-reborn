@@ -5,8 +5,9 @@ import { fileURLToPath } from "node:url";
 
 const root = realpathSync(fileURLToPath(new URL("../", import.meta.url)));
 const arg = process.argv[2];
-if (!arg || process.argv.length !== 3 || (arg.startsWith("-") && arg !== "--check")) throw Error("Use --check or a new directory outside the repository");
-const check = arg === "--check";
+if (!arg || process.argv.length !== 3 || (arg.startsWith("-") && !["--check", "--list-assets"].includes(arg))) throw Error("Use --check, --list-assets or a new directory outside the repository");
+const list = arg === "--list-assets";
+const check = list || arg === "--check";
 const target = check ? null : join(realpathSync(dirname(resolve(arg))), basename(resolve(arg)));
 if (target) {
   const rel = relative(root, target);
@@ -63,12 +64,15 @@ for (const [base, filter] of filters) {
   input(base);
   const count = selected.size;
   visit(base, "", filter);
-  console.log(base, selected.size - count);
+  console.error(base, selected.size - count);
 }
 for (const path of [...Array.from(modules, id => game+"/"+id), flash+"/config.xml", flash+"/ui/vietnam/xml/xml.png",
   merged+"/flash/characterdefine.xml", art+"/flash/loading/library.json", art+"/flash/ui/vietnam/swf/hall/library.json",
   ...index.map(id => art+"/"+id+"/library.json")]) {
   if (!selected.has(path)) throw Error("Missing or incorrect case: " + path);
+}
+if (list) {
+  for (const path of [...selected].sort()) if (!path.startsWith(game+"/")) console.log(path);
 }
 if (target) {
   mkdirSync(target, { mode: 0o700 });

@@ -1,0 +1,2 @@
+Código TypeScript do cliente 4.1 versionado. Edite os módulos diretamente.
+Uma nova transpilação com --force substitui as alterações locais. Consulte docs/client-pixi/TRANSPILADOR.md.
