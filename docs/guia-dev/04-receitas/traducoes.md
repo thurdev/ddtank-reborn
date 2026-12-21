@@ -69,7 +69,4 @@ Banners, títulos de evento e algumas telas antigas têm o texto **pintado no PN
 | Mensagem de erro/sucesso do servidor | `language.txt` (§1) |
 | Nome/descrição de um item/mapa/missão | `Translations` (§2) |
 | Texto pintado num banner/imagem de evento | Image text (§3) |
-| Texto de um botão/label da interface (SWF exportado) | Não é nenhum dos 3 — é
-  layout/XML do componente (`apps/api/assets/flash/ui/.../xml/`) ou texto fixo no AS3
-  original (`tools/as3-to-ts/i18n/strings.pt-BR.json`, tradução por literal exato na
-  geração — ver [`docs/client-pixi/TRANSPILADOR.md`](../../client-pixi/TRANSPILADOR.md)). |
+| Texto de um botão/label da interface | Confira o layout/XML em `apps/api/assets/flash/ui/.../xml/` ou o texto fixo no módulo versionado em `apps/client/src/game`. |

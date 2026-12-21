@@ -42,10 +42,7 @@ zerada.
 ## Renderer: correção do coordenador (resolvido)
 
 Primeira tentativa: achei que reusar `ShowCharacter`/`RoomCharacter` era inviável porque
-`apps/client/src/game/ddt/view/character/*` "não existia nesta worktree". **Errado** — esse código é
-saída GERADA do transpilador AS3→TS, gitignored em TODO checkout (não só nesta worktree), e
-`npx tsx tools/as3-to-ts/src/main.ts` regenera em ~10-20s. O coordenador corrigiu isso. O cliente
-PixiJS também já é servido separado (dev `http://localhost:5180`, prod `PIXI_CLIENT_URL`) —
+`apps/client/src/game/ddt/view/character/*` "não existia nesta worktree". Na época, o transpilador gerava esse código localmente. Hoje os módulos TypeScript estão no Git. O cliente PixiJS também já é servido separado (dev `http://localhost:5180`, prod `PIXI_CLIENT_URL`) —
 exatamente o mecanismo que `AvatarFrame` usa.
 
 Caminho final: segunda entrada leve do `apps/client` — `avatar.html` + `src/avatar.ts` — que sobe só o

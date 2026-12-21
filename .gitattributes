@@ -13,3 +13,6 @@
 *.jpg filter=lfs diff=lfs merge=lfs -text
 *.mp3 filter=lfs diff=lfs merge=lfs -text
 *.mp4 filter=lfs diff=lfs merge=lfs -text
+
+/docker/*.sh text eol=lf
+apps/client/src/game/**/*.ts text eol=lf linguist-generated=true

@@ -1,0 +1,122 @@
+name: ddtank-pixi
+
+x-runtime: &runtime
+  NODE_ENV: production
+  TZ: UTC
+  DATABASE_URL: postgres://ddtank:${POSTGRES_PASSWORD:?}@postgres:5432/ddtank
+  RSA_USE_VENDOR_KEY: "false"
+  RSA_PRIVATE_KEY: ${RSA_PRIVATE_KEY:?}
+
+x-art: &art
+  type: bind
+  source: ./apps/client/public/assets
+  target: /srv/art
+  read_only: true
+  bind: { create_host_path: false }
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ddtank
+      POSTGRES_DB: ddtank
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C"
+      TZ: UTC
+    volumes: [pg_data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "ddtank", "-d", "ddtank", "-h", "127.0.0.1"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+
+  api:
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+    restart: unless-stopped
+    depends_on:
+      postgres: { condition: service_healthy }
+    environment:
+      <<: *runtime
+      JWT_SECRET: ${JWT_SECRET:?}
+      DB_SEED_IF_EMPTY: ${DB_SEED_IF_EMPTY:-true}
+      SITE_URL: ${SITE_URL:?}
+      PUBLIC_URL: ${SITE_URL:?}
+      PIXI_CLIENT_URL: ${CLIENT_URL:?}/
+      CORS_ORIGINS: ${SITE_URL:?},${CLIENT_URL:?},${ADMIN_URL:?}
+      GAME_WS_URL: ${WS_URL:?}
+      GAME_HOST: ${PUBLIC_HOST:?}
+      GAME_INTERNAL_URL: http://game:9400
+      GAME_INTERNAL_TOKEN: ${ADMIN_TOKEN:?}
+      CLIENT_ASSETS_DIR: /srv/art
+      FLASH_DIR: /srv/flash
+      RESOURCE_DIR: /srv/resources
+    volumes:
+      - *art
+      - type: bind
+        source: ./vendor/DDTank41/Source Flash/FlashSV1
+        target: /srv/flash
+        read_only: true
+        bind: { create_host_path: false }
+      - type: bind
+        source: ./vendor/_assets/merged
+        target: /srv/resources
+        read_only: true
+        bind: { create_host_path: false }
+      - uploads_data:/repo/apps/api/.data/uploads
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/healthz').then(r=>process.exit(r.ok?0:1))"]
+      interval: 5s
+      timeout: 4s
+      # Docker Desktop can take several minutes indexing the resource bind mount.
+      start_period: 10m
+      retries: 15
+
+  game:
+    build: { context: ., dockerfile: apps/game/Dockerfile }
+    restart: unless-stopped
+    depends_on:
+      api: { condition: service_healthy }
+    environment:
+      <<: *runtime
+      PUBLIC_HOST: ${PUBLIC_HOST:?}
+      WS_PUBLIC_URL: ${WS_URL:?}
+      WS_ALLOWED_ORIGINS: ${CLIENT_URL:?}
+      POLICY_ENABLED: "false"
+      ADMIN_HOST: 0.0.0.0
+      ADMIN_TOKEN: ${ADMIN_TOKEN:?}
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('net').connect(9300,'127.0.0.1',()=>process.exit(0))"]
+      interval: 10s
+      timeout: 4s
+      retries: 15
+
+  caddy:
+    build:
+      context: .
+      dockerfile: docker/caddy/Dockerfile
+      args:
+        PIXI_PUBLIC_MODULUS: ${PIXI_PUBLIC_MODULUS:?}
+        VITE_ASSETS_BASE_URL: /art/
+    restart: unless-stopped
+    depends_on:
+      game: { condition: service_healthy }
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?}
+      CLIENT_ADDRESS: ${CLIENT_ADDRESS:?}
+      ADMIN_ADDRESS: ${ADMIN_ADDRESS:?}
+    ports:
+      - "${HTTP_BIND:?}:80"
+      - "${HTTPS_BIND:?}:443"
+      - "127.0.0.1:18081:8081"
+      - "127.0.0.1:18082:8082"
+    volumes:
+      - *art
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  pg_data:
+  uploads_data:
+  caddy_data:
+  caddy_config:

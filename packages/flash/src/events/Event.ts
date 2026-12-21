@@ -10,8 +10,8 @@ export class Event {
   static readonly ADDED_TO_STAGE = "addedToStage";
   static readonly BROWSER_ZOOM_CHANGE = "browserZoomChange";
   static readonly CANCEL = "cancel";
-  static readonly CHANGE = "change";
-  static readonly CLEAR = "clear";
+  static readonly CHANGE: string = "change";
+  static readonly CLEAR: string = "clear";
   static readonly CLOSE = "close";
   static readonly COMPLETE = "complete";
   static readonly CONNECT = "connect";
@@ -34,7 +34,7 @@ export class Event {
   static readonly SCROLL = "scroll";
   static readonly TEXT_INTERACTION_MODE_CHANGE = "textInteractionModeChange";
   static readonly SELECT = "select";
-  static readonly SELECT_ALL = "selectAll";
+  static readonly SELECT_ALL: string = "selectAll";
   static readonly SOUND_COMPLETE = "soundComplete";
   static readonly TAB_CHILDREN_CHANGE = "tabChildrenChange";
   static readonly TAB_ENABLED_CHANGE = "tabEnabledChange";

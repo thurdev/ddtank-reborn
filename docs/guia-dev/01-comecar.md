@@ -1,20 +1,23 @@
 # 1. Subir o jogo, logar, debugar
 
-## Subir tudo de uma vez
+## Preparar o ambiente
+
+Para jogar, siga o [guia Docker](../VPS-PIXI.md). Para desenvolvimento, prepare os [três diretórios de recursos](../ASSETS-PORTABLE.md) e confira os [pré-requisitos de autenticação](../client-pixi/COMO-RODAR.md). Edite o TypeScript em `apps/client/src/game` diretamente.
 
 ```bash
-pnpm install
-pnpm dev:all     # scripts/dev.mjs — sobe api (8080), game (TCP 9200/WS 9300/admin 9400), client (5180), web (5173), admin (5174)
+pnpm install --frozen-lockfile
+pnpm dev:all     # banco, API, game, web e admin
+# Em outro terminal, na raiz
+pnpm --filter @ddt/client dev
 ```
 
-`pnpm dev:all CHANNELS=5,6` sobe canais extras (ver `docs/GAME-SERVER.md` "Canais") — não
-precisa disso pra desenvolvimento normal.
+Para canais extras, veja [o guia do servidor](../GAME-SERVER.md).
 
 Se preferir subir peça por peça (ex. só quer o cliente e já tem api/game rodando):
 
 ```bash
 pnpm --filter @ddt/api dev      # Fastify, porta 8080
-pnpm --filter game dev          # tsx watch, TCP 9200 + WS 9300 + admin interno 9400
+pnpm --filter @ddt/game dev          # tsx watch, TCP 9200 + WS 9300 + admin interno 9400
 pnpm --filter @ddt/client dev   # Vite, porta 5180
 pnpm --filter web dev           # site do jogador, 5173
 pnpm --filter admin dev         # painel admin, 5174
@@ -26,16 +29,7 @@ cai com "sua sessão expirou"). Exporte
 `DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/ddtank` antes dos dois
 (`pnpm --filter @ddt/db db:pg` sobe esse Postgres local). `pnpm dev:all` já faz isso.
 
-Código do cliente (até o congelamento, ver `docs/client-pixi/TRANSPILADOR.md`) é gerado, não
-commitado — gere antes de abrir o cliente pela primeira vez (ou depois de puxar mudanças no
-`vendor/DDTank41/Source Flash`):
 
-```bash
-npx tsx tools/as3-to-ts/src/main.ts
-```
-
-Arte (`apps/client/public/assets`) também não vai pro git — ou já existe (junction/симlink
-pra uma pasta compartilhada) ou precisa exportar uma vez (`docs/client-pixi/ASSETS.md`).
 
 `apps/client/package.json` também tem `dev:avatar` (`vite build -c vite.avatar.config.ts
 --watch`) — um build dedicado só pro carrossel de avatar do site (`avatar.html`), que evita

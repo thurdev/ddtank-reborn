@@ -5,9 +5,7 @@ arquivos) + o AS3 descompilado dos SWFs de boot/registro/tutorial
 (`tools/as3-to-ts/extra-src`) em TS em `apps/client/src/game` — um `.ts` por
 `.as`, mesmos nomes, comentários e estrutura.
 
-```bash
-npx tsx tools/as3-to-ts/src/main.ts      # ~10 s; relatório em src/game/TRANSPILE-REPORT.md
-```
+A conversão terminou. Para instalar o cliente, use o [guia de execução](COMO-RODAR.md). Para alterar o jogo, edite o TypeScript versionado diretamente.
 
 ## Etapas
 
@@ -39,8 +37,7 @@ npx tsx tools/as3-to-ts/src/main.ts      # ~10 s; relatório em src/game/TRANSPI
 
 ## Patches
 
-Enquanto o transpilador ainda é rodado, edição manual no TS gerado se perde.
-Por isso correções no código do jogo vão como **patch**:
+Durante a conversão, cada execução reescrevia os módulos. As correções ficavam em arquivos de patch no formato abaixo.
 
 ```
 tools/as3-to-ts/patches/<caminho do .ts>.json
@@ -53,24 +50,4 @@ cache de SWF no SharedObject, e o log de pacotes do modo debug.
 
 ## Congelamento (fim da conversão)
 
-Quando o jogo estiver estável, um comando faz os passos 1-2 de uma vez:
-
-```bash
-node tools/as3-to-ts/freeze.mjs
-```
-
-Isso roda o transpilador uma última vez (com os patches atuais), escreve
-`apps/client/src/game/.frozen` e tira `src/game/` do `apps/client/.gitignore`.
-A partir daí, `tools/as3-to-ts/src/main.ts` (o `build-client` normal, inclusive
-`pnpm --filter @ddt/as3-to-ts run build-client`) **se recusa a rodar** por cima
-do congelamento — evitaria apagar edição manual feita depois — a não ser que
-`--force` seja passado explicitamente (sobrescreve tudo; confira no git antes).
-
-Falta só (de propósito — o script não commita):
-
-1. `git add apps/client/.gitignore apps/client/src/game && git commit`.
-2. Editar o TS direto daí em diante — é o código-fonte, como qualquer outro.
-3. Quando o time confirmar que não precisa mais rodar o transpilador, apagar
-   `tools/as3-to-ts/extra-src` e `patches/` num commit separado.
-
-Ver `docs/deploy/README.md` §4.1 pelo mesmo passo no contexto de ir pra produção.
+O código em `apps/client/src/game` está congelado e é a fonte de desenvolvimento. O marcador `.frozen` protege o diretório contra a regeneração normal. Preserve o marcador e o histórico de patches. Não rode o congelamento outra vez nem force uma nova conversão sobre o clone.

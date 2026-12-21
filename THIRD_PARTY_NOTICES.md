@@ -97,8 +97,3 @@ Used only as a reference for later-version behaviour. No license file is publish
 The self-hosted Ruffle build in `apps/client-harness/public/ruffle/` (Flash Player emulator that runs the client
 in the browser) is dual-licensed MIT / Apache-2.0; its license files ship next to it (`LICENSE_MIT`,
 `LICENSE_APACHE`).
-
-## DDTank
-
-DDTank and its original client assets belong to their respective owners (7Road and licensed publishers). This is a
-non-commercial fan project.

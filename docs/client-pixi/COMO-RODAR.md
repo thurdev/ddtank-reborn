@@ -1,6 +1,21 @@
 # Como rodar o cliente PixiJS
 
-## Pré-requisitos
+Para jogar com todos os serviços configurados, siga o [guia Docker](../VPS-PIXI.md). As portas e os comandos abaixo são do ambiente de desenvolvimento com Vite.
+
+## Recursos e código
+
+Com Node 24, Git LFS e `tar`, rode na raiz de um clone novo:
+
+```bash
+git lfs pull
+git lfs fsck
+node scripts/fetch-pixi.mjs
+node scripts/pack-pixi.mjs --check
+```
+
+A [release pixi-assets-v1](https://github.com/thurdev/ddtank-reborn/releases/tag/pixi-assets-v1) fornece [as três pastas de recursos](../ASSETS-PORTABLE.md). O instalador verifica o SHA-256 e exige destinos ausentes. Se já tem os recursos, use apenas `node scripts/pack-pixi.mjs --check`. O TypeScript em `apps/client/src/game` está congelado e versionado. Edite os módulos diretamente, sem rodar o transpilador.
+
+## Desenvolvimento com pnpm 11
 
 - Servidores do projeto rodando: `apps/api` (porta 8080) e `apps/game`
   (TCP 9200 + WebSocket 9300 `/ws`). Ver `docs/GAME-SERVER.md` / `pnpm dev:all`.
@@ -10,15 +25,14 @@
   na própria base) mas o socket do jogo nunca bate a chave, e o cliente cai
   pra tela de login com "sua sessão expirou". Exporte `DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/ddtank`
   (mesma URL que `pnpm --filter @ddt/db db:pg` sobe) antes dos dois.**
-- Arte exportada em `apps/client/public/assets` (não vai pro git — gere com o
-  `tools/swf-export`, ver [ASSETS.md](ASSETS.md)).
-- Código do jogo gerado em `apps/client/src/game` (até o congelamento):
-  `npx tsx tools/as3-to-ts/src/main.ts`.
+- Para autenticação, API e game precisam da mesma chave privada e o cliente precisa da chave pública correspondente. O pacote público não inclui chaves privadas nem o `Web.config` original. O fluxo Docker gera um par local e configura o build do cliente. Para testar login sem preparar chaves de desenvolvimento, use esse fluxo.
 
 ## Subir
 
 ```bash
-pnpm install
+pnpm install --frozen-lockfile
+pnpm dev:all                        # banco, API, game, site e painel
+# Em outro terminal, na raiz
 pnpm --filter @ddt/client dev        # http://localhost:5180
 ```
 
@@ -55,15 +69,11 @@ Defina no `apps/api/.env` a URL do cliente:
 PIXI_CLIENT_URL=http://localhost:5180/
 ```
 
-Com isso a página **Jogar** do `apps/web` abre o cliente PixiJS num iframe
-(passando `user`, `key` e `api`; `?debug=true` na página do site também passa
-pro jogo). Sem a variável continua o Ruffle.
+A página **Jogar** do `apps/web` abre o cliente em um iframe com os parâmetros de login. A opção `?debug=true` da página também é repassada ao jogo.
 
 ## Build de produção
 
-```bash
-pnpm --filter @ddt/client build      # apps/client/dist (copie junto public/assets)
-```
+Siga o [guia de instalação](../VPS-PIXI.md). O build isolado `pnpm --filter @ddt/client build` gera `apps/client/dist`. A arte é servida separadamente, no endereço configurado em `VITE_ASSETS_BASE_URL` durante o build.
 
 ## Teste automático (fumaça)
 
